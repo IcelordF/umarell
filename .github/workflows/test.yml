@@ -1,0 +1,57 @@
+name: Umarell
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+
+jobs:
+  portable:
+    name: Model and monitor timer / ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-2025, macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy==2.2.6
+      - run: python prepara.py
+      - run: python tests/model.py
+      - name: Native monitor timer
+        shell: bash
+        run: |
+          clang tests/monitor.c dwell.S -o monitor.exe
+          ./monitor.exe
+
+  ubuntu:
+    name: Ubuntu / build, rendering and package
+    runs-on: ubuntu-26.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential python3-numpy python3-pil libsdl3-0 \
+            libx11-dev libxext-dev libxfixes-dev libsystemd-dev libayatana-appindicator3-1 \
+            xvfb xauth dbus-x11 desktop-file-utils
+      - name: Verify published download
+        run: cd packages && sha256sum -c SHA256SUMS
+      - name: Build and test
+        run: |
+          export PATH=/usr/bin:/bin:$PATH
+          make check deb
+          desktop-file-validate packaging/umarell.desktop
+          dpkg-deb -x packages/*.deb unpacked
+          unpacked/usr/bin/umarell --shot smoke.png
+      - name: SDL on a virtual X display
+        run: |
+          export SDL_RENDER_DRIVER=software
+          timeout 45 dbus-run-session -- xvfb-run -a -s '-screen 0 1600x900x24' ./umarell --test

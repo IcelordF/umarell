@@ -1,0 +1,20 @@
+Umarell lavori in corso — Mastro Trio (Mastrotrio), 23 March 2020
+https://www.thingiverse.com/thing:4236739
+https://archive.org/details/thingiverse-4236739
+License and creator metadata: https://archive.org/metadata/thingiverse-4236739
+
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+https://creativecommons.org/licenses/by/4.0/legalcode
+
+The original file Ummarell_lavori_in_corso.stl is distributed unchanged
+under the name umarell.stl. SHA-256 of this STL:
+88888d2697014e16910c814afd50ed1beaecbfc7e5275ae32fc538b4d01c5e27
+
+The Umarell desktop project reorients and indexes the mesh and adds shading,
+color, skinning, animation and a refraction effect. The embedded model,
+application icon and rendered previews are distributed under CC BY 4.0.
+Retain attribution to Mastrotrio and indicate modifications when sharing.
+No affiliation with or endorsement by the original artist is implied.
+
+The separate MIT license in LICENSE applies to the program source code.

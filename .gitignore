@@ -1,0 +1,8 @@
+/umarell
+/*.bin
+/modello.inc
+__pycache__/
+*.o
+*~
+
+/tests/monitor

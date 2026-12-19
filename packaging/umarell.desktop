@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Umarell
+Comment=A small 3D spectator for your desktop
+Comment[it]=Un pensionato in 3D che osserva il tuo lavoro
+Exec=umarell
+Icon=umarell
+Terminal=false
+Categories=Game;Amusement;
+StartupNotify=false
