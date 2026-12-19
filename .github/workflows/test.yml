@@ -41,7 +41,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y build-essential python3-numpy python3-pil libsdl3-0 \
             libx11-dev libxext-dev libxfixes-dev libsystemd-dev libayatana-appindicator3-1 \
-            xvfb xauth dbus-x11 desktop-file-utils xcompmgr
+            xvfb xauth dbus-x11 desktop-file-utils xcompmgr x11-utils libgl1-mesa-dri libglx-mesa0
       - name: Verify published download
         run: cd packages && sha256sum -c SHA256SUMS
       - name: Build and test
@@ -54,11 +54,15 @@ jobs:
       - name: SDL on a virtual X display
         run: |
           # SDL needs a running compositor to request an alpha-capable visual.
-          export SDL_RENDER_DRIVER=software
-          timeout 45 dbus-run-session -- xvfb-run -a -s '-screen 0 1600x900x24 +extension Composite' sh -ec '
+          export LIBGL_ALWAYS_SOFTWARE=1 SDL_RENDER_DRIVER=software
+          timeout 45 dbus-run-session -- xvfb-run -a -s '-screen 0 1600x900x24 +extension GLX +extension Composite' sh -ec '
             xcompmgr -a &
             compositor=$!
             sleep 1
             kill -0 "$compositor"
+            hex=$(xdpyinfo | awk "/visual id:/ {id=\$3} /depth: *32 planes/ && !seen++ {print id}")
+            test -n "$hex"
+            export SDL_VIDEO_X11_WINDOW_VISUALID=$((hex))
+            echo "32-bit visual $hex ($SDL_VIDEO_X11_WINDOW_VISUALID)"
             ./umarell --test
           '
